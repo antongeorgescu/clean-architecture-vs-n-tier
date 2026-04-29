@@ -134,6 +134,75 @@ See [cleanarch_vs_ntier.md](cleanarch_vs_ntier.md) for a detailed breakdown cove
 
 ---
 
+## Data Seed in MongoDB
+
+Both solutions share the same local MongoDB instance. Seeding is a two-phase process — initialise first, then insert documents — using `mongosh` and the scripts in `data_store/mongodb/`.
+
+### Prerequisites
+
+- MongoDB Community Edition installed (the `start.ps1` looks for it under `C:\Program Files\MongoDB\Server\8.x\bin\`)
+- `mongosh` on your `PATH` (ships with MongoDB 5+ installers)
+
+---
+
+### Phase 1 — Create collections and the app user
+
+```powershell
+mongosh "mongodb://localhost:27017" data_store/mongodb/init/01_create_collections.js
+```
+
+[`data_store/mongodb/init/01_create_collections.js`](data_store/mongodb/init/01_create_collections.js) does three things:
+
+1. Creates the `app_user` / `app_secret` login with `readWrite` on `studentloan_db`
+2. Creates the `users`, `loans`, and `payments` collections with full `$jsonSchema` validators
+3. Creates indexes
+
+> Run this **once** on a fresh database. It will error if the user or collections already exist.
+
+---
+
+### Phase 2 — Insert seed documents
+
+```powershell
+mongosh "mongodb://app_user:app_secret@localhost:27017/studentloan_db" data_store/mongodb/seed/seed.js
+```
+
+[`data_store/mongodb/seed/seed.js`](data_store/mongodb/seed/seed.js) inserts 3 users, their loans, and payments using `db.collection.insertMany()`.
+
+---
+
+### Full startup sequence (first time)
+
+```powershell
+# 1. Start mongod using the project config
+cd data_store/mongodb/scripts
+.\start.ps1
+
+# 2. First time only — create collections and app user
+mongosh "mongodb://localhost:27017" ..\init\01_create_collections.js
+
+# 3. Seed data
+mongosh "mongodb://app_user:app_secret@localhost:27017/studentloan_db" ..\seed\seed.js
+
+# 4. Verify
+mongosh "mongodb://app_user:app_secret@localhost:27017/studentloan_db" --eval "db.users.countDocuments()"
+```
+
+---
+
+### Re-seeding (wipe and reload)
+
+If you want to reset to a clean state:
+
+```powershell
+mongosh "mongodb://app_user:app_secret@localhost:27017/studentloan_db" --eval `
+  "db.users.deleteMany({}); db.loans.deleteMany({}); db.payments.deleteMany({})"
+
+mongosh "mongodb://app_user:app_secret@localhost:27017/studentloan_db" ..\seed\seed.js
+```
+
+---
+
 ## Stopping MongoDB
 
 ```powershell
