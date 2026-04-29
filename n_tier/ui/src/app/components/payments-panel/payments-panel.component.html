@@ -1,0 +1,51 @@
+<div class="panel" *ngIf="selectedLoan">
+  <div class="panel-header">
+    <h2>Payments</h2>
+    <span class="subtitle">Loan {{ selectedLoan.externalLoanId || selectedLoan.loanId.slice(0, 8) + '…' }}</span>
+    <span class="count" *ngIf="payments.length">{{ payments.length }} payment(s)</span>
+    <span class="total" *ngIf="payments.length">Total paid: {{ formatCurrency(totalPaid()) }}</span>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading payments…</div>
+  <div class="error-msg" *ngIf="error">{{ error }}</div>
+
+  <div class="table-wrapper" *ngIf="!loading && !error">
+    <table>
+      <thead>
+        <tr>
+          <th>Due Date</th>
+          <th>Payment Date</th>
+          <th>Status</th>
+          <th>Amount Due</th>
+          <th>Amount Paid</th>
+          <th>Principal</th>
+          <th>Interest</th>
+          <th>Fees</th>
+          <th>Method</th>
+          <th>Auto-Pay</th>
+          <th>Transaction ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let payment of payments">
+          <td>{{ payment.dueDate }}</td>
+          <td>{{ payment.paymentDate || '—' }}</td>
+          <td><span class="badge" [ngClass]="'pmt-' + payment.paymentStatus.toLowerCase()">{{ payment.paymentStatus }}</span></td>
+          <td class="num">{{ formatCurrency(payment.scheduledPaymentAmount) }}</td>
+          <td class="num">{{ formatCurrency(payment.paymentAmount) }}</td>
+          <td class="num">{{ formatCurrency(payment.principalPaid) }}</td>
+          <td class="num">{{ formatCurrency(payment.interestPaid) }}</td>
+          <td class="num">{{ formatCurrency(payment.feesPaid) }}</td>
+          <td>{{ payment.paymentMethod || '—' }}</td>
+          <td class="center">{{ payment.isAutoPayment ? '✓' : '—' }}</td>
+          <td class="mono">{{ payment.transactionId || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-msg" *ngIf="payments.length === 0">No payments found for this loan.</p>
+  </div>
+</div>
+
+<div class="placeholder" *ngIf="!selectedLoan">
+  <span>← Select a loan to view its payments</span>
+</div>

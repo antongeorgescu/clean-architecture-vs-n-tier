@@ -1,0 +1,38 @@
+<div class="panel" *ngIf="selectedLoan">
+  <div class="panel-header">
+    <h2>Payments</h2>
+    <span class="subtitle">Loan {{ selectedLoan.externalLoanId || (selectedLoan.loanId | slice:0:8) + '…' }}</span>
+    <span class="count" *ngIf="payments.length">{{ payments.length }} payment(s)</span>
+    <span class="total" *ngIf="payments.length">Total paid: {{ fmt(totalPaid()) }}</span>
+  </div>
+  <div class="loading" *ngIf="loading">Loading payments…</div>
+  <div class="error-msg" *ngIf="error">{{ error }}</div>
+  <div class="table-wrapper" *ngIf="!loading && !error">
+    <table>
+      <thead>
+        <tr>
+          <th>Due Date</th><th>Paid Date</th><th>Status</th><th>Due</th>
+          <th>Paid</th><th>Principal</th><th>Interest</th><th>Fees</th>
+          <th>Method</th><th>Auto</th><th>Tx ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of payments">
+          <td>{{ p.dueDate }}</td>
+          <td>{{ p.paymentDate || '—' }}</td>
+          <td><span class="badge" [ngClass]="'pmt-' + p.paymentStatus.toLowerCase()">{{ p.paymentStatus }}</span></td>
+          <td class="num">{{ fmt(p.scheduledPaymentAmount) }}</td>
+          <td class="num">{{ fmt(p.paymentAmount) }}</td>
+          <td class="num">{{ fmt(p.principalPaid) }}</td>
+          <td class="num">{{ fmt(p.interestPaid) }}</td>
+          <td class="num">{{ fmt(p.feesPaid) }}</td>
+          <td>{{ p.paymentMethod || '—' }}</td>
+          <td class="center">{{ p.isAutoPayment ? '✓' : '—' }}</td>
+          <td class="mono">{{ p.transactionId || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-msg" *ngIf="payments.length === 0">No payments found.</p>
+  </div>
+</div>
+<div class="placeholder" *ngIf="!selectedLoan">← Select a loan to view its payments</div>

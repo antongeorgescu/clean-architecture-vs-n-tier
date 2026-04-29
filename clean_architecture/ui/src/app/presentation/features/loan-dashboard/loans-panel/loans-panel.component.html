@@ -1,0 +1,38 @@
+<div class="panel" *ngIf="selectedUser">
+  <div class="panel-header">
+    <h2>Loans</h2>
+    <span class="subtitle">for {{ selectedUser.firstName }} {{ selectedUser.lastName }}</span>
+    <span class="count" *ngIf="loans.length">{{ loans.length }} loan(s)</span>
+  </div>
+  <div class="loading" *ngIf="loading">Loading loans…</div>
+  <div class="error-msg" *ngIf="error">{{ error }}</div>
+  <div class="table-wrapper" *ngIf="!loading && !error">
+    <table>
+      <thead>
+        <tr>
+          <th>Loan ID</th><th>Type</th><th>Status</th><th>Principal</th>
+          <th>Balance</th><th>Rate</th><th>Monthly</th><th>Disbursed</th>
+          <th>Maturity</th><th>Servicer</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let loan of loans"
+            [class.selected]="loan.loanId === selectedLoanId"
+            (click)="selectLoan(loan)">
+          <td class="mono">{{ loan.externalLoanId || (loan.loanId | slice:0:8) + '…' }}</td>
+          <td>{{ loan.loanType }}</td>
+          <td><span class="badge" [ngClass]="'loan-' + loan.loanStatus.toLowerCase().replaceAll('_','-')">{{ loan.loanStatus }}</span></td>
+          <td class="num">{{ fmt(loan.principalAmount) }}</td>
+          <td class="num">{{ fmt(loan.currentBalance) }}</td>
+          <td class="num">{{ loan.interestRate }}%</td>
+          <td class="num">{{ fmt(loan.monthlyPaymentAmount) }}</td>
+          <td>{{ loan.disbursementDate }}</td>
+          <td>{{ loan.maturityDate }}</td>
+          <td>{{ loan.servicerName || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-msg" *ngIf="loans.length === 0">No loans found.</p>
+  </div>
+</div>
+<div class="placeholder" *ngIf="!selectedUser">← Select a user to view their loans</div>

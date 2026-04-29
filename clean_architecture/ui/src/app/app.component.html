@@ -1,0 +1,22 @@
+<div class="app-shell">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">🎓</span>
+        <span class="brand-name">Student Loan Portal</span>
+      </div>
+      <span class="arch-badge">Clean Architecture</span>
+    </div>
+  </header>
+  <main class="content">
+    <section class="section">
+      <app-users-grid (userSelected)="onUserSelected($event)" />
+    </section>
+    <section class="section">
+      <app-loans-panel [selectedUser]="selectedUser" (loanSelected)="onLoanSelected($event)" />
+    </section>
+    <section class="section">
+      <app-payments-panel [selectedLoan]="selectedLoan" />
+    </section>
+  </main>
+</div>

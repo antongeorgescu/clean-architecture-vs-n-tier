@@ -1,0 +1,9 @@
+.app-shell { min-height:100vh; background:#f1f5f9; display:flex; flex-direction:column; }
+.app-header { background:#0f172a; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+.header-inner { max-width:1400px; margin:0 auto; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.brand { display:flex; align-items:center; gap:10px; }
+.brand-icon { font-size:1.4rem; }
+.brand-name { font-size:1.05rem; font-weight:600; }
+.arch-badge { font-size:.75rem; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); padding:3px 10px; border-radius:99px; color:#cbd5e1; }
+.content { max-width:1400px; margin:0 auto; padding:24px; width:100%; display:flex; flex-direction:column; gap:20px; box-sizing:border-box; }
+.section { width:100%; }

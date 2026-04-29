@@ -1,0 +1,308 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "studentloan/loan",
+  "title": "Loan",
+  "description": "Student loan account record — one document per loan disbursement",
+  "type": "object",
+  "required": [
+    "loanId",
+    "userId",
+    "loanType",
+    "loanStatus",
+    "principalAmount",
+    "interestRate",
+    "loanTermMonths",
+    "disbursementDate",
+    "firstPaymentDueDate",
+    "maturityDate",
+    "schoolInfo",
+    "repaymentPlan",
+    "createdAt",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_id": { "type": "string", "description": "MongoDB ObjectId" },
+
+    "loanId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID surrogate key — system-generated, immutable"
+    },
+    "userId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Foreign key → users.userId"
+    },
+    "cosignerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Foreign key → users.userId for co-signer (private loans only)"
+    },
+    "externalLoanId": {
+      "type": "string",
+      "description": "Servicer or originator reference / FSA loan ID"
+    },
+
+    "loanType": {
+      "type": "string",
+      "enum": [
+        "DIRECT_SUBSIDIZED",
+        "DIRECT_UNSUBSIDIZED",
+        "DIRECT_PLUS_PARENT",
+        "DIRECT_PLUS_GRAD",
+        "DIRECT_CONSOLIDATION",
+        "PRIVATE",
+        "REFINANCED"
+      ],
+      "description": "Federal or private loan programme"
+    },
+    "loanStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "DISBURSED",
+        "IN_SCHOOL",
+        "GRACE_PERIOD",
+        "IN_REPAYMENT",
+        "DEFERRED",
+        "FORBEARANCE",
+        "PAID_OFF",
+        "DEFAULTED",
+        "CHARGED_OFF",
+        "CANCELLED"
+      ]
+    },
+    "loanPurpose": {
+      "type": "string",
+      "enum": ["TUITION", "HOUSING", "BOOKS_SUPPLIES", "LIVING_EXPENSES", "OTHER"]
+    },
+
+    "principalAmount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Original disbursed principal in USD"
+    },
+    "currentBalance": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Remaining principal balance in USD"
+    },
+    "accruedInterest": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Interest accrued but not yet capitalised"
+    },
+    "capitalisedInterest": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Interest added to principal at repayment start or status change"
+    },
+    "interestRate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Annual percentage rate (APR)"
+    },
+    "interestRateType": {
+      "type": "string",
+      "enum": ["FIXED", "VARIABLE"]
+    },
+    "originationFee": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Upfront fee deducted from disbursement (federal loans)"
+    },
+    "originationFeeRate": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Origination fee expressed as a percentage"
+    },
+    "loanTermMonths": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Total repayment term in months"
+    },
+    "monthlyPaymentAmount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Scheduled monthly payment (may vary for IDR plans)"
+    },
+
+    "applicationDate": { "type": "string", "format": "date" },
+    "approvalDate": { "type": "string", "format": "date" },
+    "disbursementDate": { "type": "string", "format": "date" },
+    "academicPeriodStart": { "type": "string", "format": "date" },
+    "academicPeriodEnd": { "type": "string", "format": "date" },
+    "gracePeriodEndDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Typically 6 months after graduation or leaving school (federal loans)"
+    },
+    "firstPaymentDueDate": { "type": "string", "format": "date" },
+    "repaymentStartDate": { "type": "string", "format": "date" },
+    "maturityDate": { "type": "string", "format": "date" },
+    "lastPaymentDate": { "type": "string", "format": "date" },
+    "paidOffDate": { "type": "string", "format": "date" },
+
+    "schoolInfo": {
+      "type": "object",
+      "required": ["schoolName", "schoolOpeId", "academicYear"],
+      "properties": {
+        "schoolName": { "type": "string" },
+        "schoolOpeId": { "type": "string" },
+        "programOfStudy": { "type": "string" },
+        "academicYear": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "description": "e.g. 2025-2026"
+        },
+        "semester": {
+          "type": "string",
+          "enum": ["FALL", "SPRING", "SUMMER", "ANNUAL"]
+        }
+      }
+    },
+
+    "repaymentPlan": {
+      "type": "string",
+      "enum": [
+        "STANDARD_10_YEAR",
+        "GRADUATED",
+        "EXTENDED_FIXED",
+        "EXTENDED_GRADUATED",
+        "INCOME_BASED_IBR",
+        "PAY_AS_YOU_EARN_PAYE",
+        "REVISED_PAY_AS_YOU_EARN_REPAYE",
+        "INCOME_CONTINGENT_ICR",
+        "SAVING_ON_VALUABLE_EDUCATION_SAVE"
+      ]
+    },
+    "autoPayEnrolled": {
+      "type": "boolean",
+      "description": "Qualifies borrower for 0.25% interest rate reduction"
+    },
+    "autoPayDiscountRate": { "type": "number" },
+
+    "deferment": {
+      "type": "object",
+      "properties": {
+        "isActive": { "type": "boolean" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "IN_SCHOOL",
+            "GRADUATE_FELLOWSHIP",
+            "REHABILITATION",
+            "MILITARY",
+            "UNEMPLOYMENT",
+            "ECONOMIC_HARDSHIP",
+            "OTHER"
+          ]
+        },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "approvedBy": { "type": "string" }
+      }
+    },
+    "forbearance": {
+      "type": "object",
+      "properties": {
+        "isActive": { "type": "boolean" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "MANDATORY",
+            "GENERAL",
+            "DISASTER",
+            "ADMINISTRATIVE",
+            "COVID"
+          ]
+        },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "approvedBy": { "type": "string" }
+      }
+    },
+
+    "forgivenessProgram": {
+      "type": "string",
+      "enum": [
+        "PUBLIC_SERVICE_LOAN_FORGIVENESS",
+        "TEACHER_LOAN_FORGIVENESS",
+        "TOTAL_PERMANENT_DISABILITY",
+        "BORROWER_DEFENSE",
+        "CLOSED_SCHOOL",
+        "DEATH_DISCHARGE",
+        "NONE"
+      ]
+    },
+    "forgivenessProgramEnrollDate": { "type": "string", "format": "date" },
+    "qualifyingPaymentsCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of qualifying payments towards PSLF/TLF"
+    },
+
+    "servicerName": { "type": "string" },
+    "servicerAccountNumber": { "type": "string" },
+
+    "daysDelinquent": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of days past the most recent due date"
+    },
+    "defaultDate": { "type": "string", "format": "date" },
+    "totalLateFeesPaid": { "type": "number", "minimum": 0 },
+
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "createdBy": { "type": "string" },
+    "updatedBy": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 }
+  },
+  "examples": [
+    {
+      "loanId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "userId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "loanType": "DIRECT_SUBSIDIZED",
+      "loanStatus": "IN_REPAYMENT",
+      "loanPurpose": "TUITION",
+      "principalAmount": 5500.00,
+      "currentBalance": 4820.00,
+      "accruedInterest": 0.00,
+      "capitalisedInterest": 0.00,
+      "interestRate": 5.50,
+      "interestRateType": "FIXED",
+      "originationFee": 27.50,
+      "originationFeeRate": 0.5,
+      "loanTermMonths": 120,
+      "monthlyPaymentAmount": 59.89,
+      "disbursementDate": "2025-09-01",
+      "gracePeriodEndDate": "2026-11-01",
+      "firstPaymentDueDate": "2026-12-01",
+      "repaymentStartDate": "2026-12-01",
+      "maturityDate": "2036-11-01",
+      "schoolInfo": {
+        "schoolName": "University of Michigan",
+        "schoolOpeId": "002325",
+        "academicYear": "2025-2026",
+        "semester": "FALL"
+      },
+      "repaymentPlan": "STANDARD_10_YEAR",
+      "autoPayEnrolled": true,
+      "autoPayDiscountRate": 0.25,
+      "deferment": { "isActive": false },
+      "forbearance": { "isActive": false },
+      "forgivenessProgram": "NONE",
+      "qualifyingPaymentsCount": 0,
+      "servicerName": "MOHELA",
+      "daysDelinquent": 0,
+      "totalLateFeesPaid": 0.00,
+      "createdAt": "2025-08-15T10:00:00Z",
+      "updatedAt": "2025-09-01T10:00:00Z",
+      "version": 2
+    }
+  ]
+}

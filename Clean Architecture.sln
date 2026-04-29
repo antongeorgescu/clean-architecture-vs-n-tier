@@ -1,0 +1,32 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "n_tier", "n_tier", "{2AC6F996-B02D-9531-6515-241162E222A6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "api", "api", "{821979DC-2155-8542-AC0C-9A7C460858FC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentLoan.Models", "n_tier\api\StudentLoan.Models\StudentLoan.Models.csproj", "{F4B2E598-E8E5-AFB8-BC8F-4AC31CC16BD7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F4B2E598-E8E5-AFB8-BC8F-4AC31CC16BD7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4B2E598-E8E5-AFB8-BC8F-4AC31CC16BD7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4B2E598-E8E5-AFB8-BC8F-4AC31CC16BD7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4B2E598-E8E5-AFB8-BC8F-4AC31CC16BD7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{821979DC-2155-8542-AC0C-9A7C460858FC} = {2AC6F996-B02D-9531-6515-241162E222A6}
+		{F4B2E598-E8E5-AFB8-BC8F-4AC31CC16BD7} = {821979DC-2155-8542-AC0C-9A7C460858FC}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {95CD0289-FEF0-42C0-AA8C-8720FED08300}
+	EndGlobalSection
+EndGlobal

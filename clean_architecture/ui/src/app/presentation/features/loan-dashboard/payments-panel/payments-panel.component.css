@@ -1,0 +1,22 @@
+.panel { background:#fff; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.12); padding:0 0 8px; }
+.panel-header { display:flex; align-items:center; gap:12px; padding:16px 20px 12px; border-bottom:1px solid #e5e7eb; flex-wrap:wrap; }
+.panel-header h2 { margin:0; font-size:1rem; font-weight:600; color:#1e293b; }
+.subtitle { font-size:.85rem; color:#64748b; }
+.count { font-size:.8rem; background:#f0fdf4; color:#15803d; padding:2px 8px; border-radius:99px; font-weight:500; }
+.total { font-size:.8rem; background:#f0f9ff; color:#0369a1; padding:2px 8px; border-radius:99px; font-weight:500; margin-left:auto; }
+.table-wrapper { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.875rem; }
+thead th { background:#f8fafc; color:#64748b; font-weight:600; text-align:left; padding:10px 14px; border-bottom:1px solid #e5e7eb; white-space:nowrap; }
+tbody td { padding:10px 14px; border-bottom:1px solid #f1f5f9; color:#334155; vertical-align:middle; }
+.num { text-align:right; font-variant-numeric:tabular-nums; }
+.center { text-align:center; }
+.mono { font-family:monospace; font-size:.8rem; }
+.badge { display:inline-block; font-size:.72rem; font-weight:600; padding:2px 8px; border-radius:99px; text-transform:uppercase; }
+.pmt-completed,.pmt-paid { background:#dcfce7; color:#15803d; }
+.pmt-pending,.pmt-scheduled { background:#dbeafe; color:#1d4ed8; }
+.pmt-overdue { background:#fee2e2; color:#dc2626; }
+.pmt-returned { background:#f3e8ff; color:#7e22ce; }
+.placeholder { padding:28px 20px; text-align:center; color:#94a3b8; font-size:.9rem; border-radius:8px; background:#f8fafc; border:2px dashed #e2e8f0; }
+.loading { padding:24px 20px; color:#64748b; }
+.error-msg { padding:12px 20px; color:#dc2626; }
+.empty-msg { padding:20px; text-align:center; color:#94a3b8; }

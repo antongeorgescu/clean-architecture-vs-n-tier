@@ -1,0 +1,271 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "studentloan/payment",
+  "title": "Payment",
+  "description": "Individual payment transaction applied against a student loan",
+  "type": "object",
+  "required": [
+    "paymentId",
+    "loanId",
+    "userId",
+    "dueDate",
+    "paymentStatus",
+    "paymentAmount",
+    "createdAt",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_id": { "type": "string", "description": "MongoDB ObjectId" },
+
+    "paymentId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID surrogate key — system-generated, immutable"
+    },
+    "loanId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Foreign key → loans.loanId"
+    },
+    "userId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Foreign key → users.userId"
+    },
+    "transactionId": {
+      "type": "string",
+      "description": "External payment processor reference or ACH trace number"
+    },
+    "batchId": {
+      "type": "string",
+      "description": "Identifies a bulk payment processing batch run"
+    },
+    "reversalOfPaymentId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "FK → payments.paymentId — populated when this row reverses a prior payment"
+    },
+
+    "paymentAmount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Total dollar amount of the payment received"
+    },
+    "scheduledPaymentAmount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Dollar amount owed per the repayment schedule for this period"
+    },
+    "principalPaid": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Portion of paymentAmount applied to principal"
+    },
+    "interestPaid": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Portion of paymentAmount applied to accrued interest"
+    },
+    "feesPaid": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Portion of paymentAmount applied to outstanding fees"
+    },
+    "lateFeeWaived": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Any late fee amount waived as a goodwill or hardship adjustment"
+    },
+    "overpaymentAmount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Amount exceeding scheduled payment — applied to next period or refunded"
+    },
+
+    "dueDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Scheduled payment due date per the loan repayment schedule"
+    },
+    "paymentDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Actual calendar date the payment was received"
+    },
+    "effectiveDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the payment is applied to the loan balance (may differ from receipt date for weekend/holiday processing)"
+    },
+    "postedDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the transaction was posted in the servicing system"
+    },
+    "reversalDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of reversal if the payment was returned/reversed"
+    },
+
+    "paymentStatus": {
+      "type": "string",
+      "enum": [
+        "SCHEDULED",
+        "PENDING",
+        "PROCESSING",
+        "COMPLETED",
+        "FAILED",
+        "RETURNED",
+        "REVERSED",
+        "CANCELLED",
+        "REFUNDED"
+      ]
+    },
+    "failureReason": {
+      "type": "string",
+      "enum": [
+        "INSUFFICIENT_FUNDS",
+        "INVALID_ACCOUNT",
+        "ACCOUNT_CLOSED",
+        "PAYMENT_STOPPED",
+        "UNAUTHORISED",
+        "TECHNICAL_ERROR",
+        "OTHER"
+      ],
+      "description": "Populated when paymentStatus is FAILED or RETURNED"
+    },
+    "returnCode": {
+      "type": "string",
+      "description": "NACHA ACH return code (e.g. R01 = Insufficient Funds)"
+    },
+
+    "paymentMethod": {
+      "type": "string",
+      "enum": [
+        "ACH_AUTO_PAY",
+        "ACH_MANUAL",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CHECK",
+        "MONEY_ORDER",
+        "WIRE_TRANSFER",
+        "ONLINE_PORTAL",
+        "MOBILE_APP",
+        "IVR_PHONE",
+        "MAIL",
+        "EMPLOYER_PAYROLL"
+      ]
+    },
+    "paymentSource": {
+      "type": "string",
+      "enum": ["AUTO_PAY", "MANUAL", "EMPLOYER", "THIRD_PARTY", "SYSTEM"],
+      "description": "Who or what initiated the payment"
+    },
+
+    "bankAccount": {
+      "type": "object",
+      "description": "Masked bank account details — full numbers must not be stored",
+      "properties": {
+        "bankName": { "type": "string" },
+        "accountType": {
+          "type": "string",
+          "enum": ["CHECKING", "SAVINGS"]
+        },
+        "last4": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$",
+          "description": "Last 4 digits of the bank account number"
+        },
+        "routingLast4": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$",
+          "description": "Last 4 digits of the ABA routing number"
+        }
+      }
+    },
+
+    "remainingPrincipalBalance": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Outstanding principal balance immediately after this payment was applied"
+    },
+    "remainingAccruedInterest": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Accrued interest balance immediately after this payment was applied"
+    },
+
+    "daysLate": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of calendar days between dueDate and paymentDate (0 if on time)"
+    },
+    "lateFeeCharged": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Late fee assessed for this payment period"
+    },
+
+    "confirmationNumber": {
+      "type": "string",
+      "description": "Borrower-facing confirmation reference printed on receipt"
+    },
+    "notificationSent": { "type": "boolean" },
+    "notificationChannel": {
+      "type": "string",
+      "enum": ["EMAIL", "SMS", "PUSH", "NONE"]
+    },
+
+    "notes": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Agent or system free-text notes about this payment event"
+    },
+
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "createdBy": { "type": "string" },
+    "updatedBy": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 }
+  },
+  "examples": [
+    {
+      "paymentId": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+      "loanId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "userId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "transactionId": "ACH20260101001234",
+      "paymentAmount": 59.89,
+      "scheduledPaymentAmount": 59.89,
+      "principalPaid": 37.74,
+      "interestPaid": 22.15,
+      "feesPaid": 0.00,
+      "lateFeeWaived": 0.00,
+      "overpaymentAmount": 0.00,
+      "dueDate": "2026-12-01",
+      "paymentDate": "2026-12-01",
+      "effectiveDate": "2026-12-01",
+      "postedDate": "2026-12-01",
+      "paymentStatus": "COMPLETED",
+      "paymentMethod": "ACH_AUTO_PAY",
+      "paymentSource": "AUTO_PAY",
+      "bankAccount": {
+        "bankName": "First National Bank",
+        "accountType": "CHECKING",
+        "last4": "6789",
+        "routingLast4": "4321"
+      },
+      "remainingPrincipalBalance": 4782.26,
+      "remainingAccruedInterest": 0.00,
+      "daysLate": 0,
+      "lateFeeCharged": 0.00,
+      "confirmationNumber": "CONF-2026120100012",
+      "notificationSent": true,
+      "notificationChannel": "EMAIL",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "updatedAt": "2026-12-01T08:05:00Z",
+      "version": 1
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+<div class="panel">
+  <div class="panel-header">
+    <h2>Users</h2>
+    <span class="count" *ngIf="users.length">{{ users.length }} records</span>
+  </div>
+  <div class="loading" *ngIf="loading">Loading users…</div>
+  <div class="error-msg" *ngIf="error">{{ error }}</div>
+  <div class="table-wrapper" *ngIf="!loading && !error">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Email</th><th>School</th><th>Program</th>
+          <th>Enrollment</th><th>Location</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users"
+            [class.selected]="user.userId === selectedUserId"
+            (click)="selectUser(user)">
+          <td class="name-cell">{{ fullName(user) }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.schoolName }}</td>
+          <td>{{ user.programOfStudy }}</td>
+          <td><span class="badge enrollment">{{ user.enrollmentStatus }}</span></td>
+          <td>{{ user.city }}, {{ user.state }}</td>
+          <td><span class="badge" [ngClass]="'status-' + (user.accountStatus | lowercase)">{{ user.accountStatus }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-msg" *ngIf="users.length === 0">No users found.</p>
+  </div>
+</div>
